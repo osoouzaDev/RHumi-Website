@@ -79,12 +79,6 @@ export class Login {
 
     const codigoVal = this.codigoColaborador().trim();
 
-    if (!/^\d{4}$/.test(codigoVal)) {
-      this.isSuccess.set(false);
-      this.message.set('Informe o código do colaborador com exatamente 4 dígitos.');
-      return;
-    }
-
     this.loading.set(true);
     this.message.set('');
 

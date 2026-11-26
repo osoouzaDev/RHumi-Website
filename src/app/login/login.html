@@ -81,7 +81,7 @@
         </button>
       </form>
     } @else {
-      <form class="flex w-full flex-col" (submit)="submitCodeLogin($event)">
+      <form class="flex w-full flex-col" novalidate (submit)="submitCodeLogin($event)">
         <label class="mb-2 text-sm text-white/65" for="codigo_colaborador">Código do colaborador</label>
         <input
           class="h-12 w-full rounded-lg border border-white/[0.12] bg-white/[0.035] px-4 text-lg font-semibold tracking-[0.32em] text-white outline-none placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:text-white/30 focus-visible:outline-none focus-visible:ring-0 focus:border-[#8277ff]/65"

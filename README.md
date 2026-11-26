@@ -164,7 +164,7 @@ Os testes cobrem autenticação, guardas de rota, fluxos de colaboradores, empre
 
 | Rota | Finalidade | Acesso |
 |---|---|---|
-| `/` | Login por e-mail/senha ou código de colaborador | Público |
+| `/` | Login por e-mail/senha; código de colaborador temporariamente indisponível | Público |
 | `/vagas` | Vagas públicas e cadastro de candidatos | Público |
 | `/candidato/minhas-candidaturas` | Candidaturas do candidato | Candidato |
 | `/dashboard` | Indicadores e desempenho | Administrativo |

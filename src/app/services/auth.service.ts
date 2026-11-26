@@ -328,17 +328,10 @@ export class AuthService {
   }
 
   /**
-   * Método 2: Autenticação via código único do colaborador
+   * Login por código do colaborador temporariamente indisponível
    */
-  async loginComCodigo(codigoColaborador: string): Promise<AuthSuccessData> {
-    const codigo = codigoColaborador?.trim();
-    if (!/^\d{4}$/.test(codigo)) {
-      throw new Error('Informe o código do colaborador com exatamente 4 dígitos.');
-    }
-
-    return this.autenticar({
-      codigo_colaborador: codigo,
-    });
+  async loginComCodigo(_codigoColaborador: string): Promise<AuthSuccessData> {
+    throw new Error('O login por código do colaborador está indisponível no momento.');
   }
 
   async listarUsuariosAtivos(): Promise<ApiUser[]> {

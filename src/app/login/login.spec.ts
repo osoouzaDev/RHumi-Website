@@ -112,11 +112,14 @@ describe('Login', () => {
     expect(mockAuthService.loginComEmail).not.toHaveBeenCalled();
   });
 
-  it('should validate empty collaborator code submission', async () => {
+  it('should show that collaborator code login is unavailable', async () => {
+    mockAuthService.loginComCodigo.mockRejectedValue(
+      new Error('O login por código do colaborador está indisponível no momento.')
+    );
     const fixture = TestBed.createComponent(Login);
     const component = fixture.componentInstance;
     component['loginMode'].set('code');
-    component['codigoColaborador'].set('');
+    component['codigoColaborador'].set('0042');
     await fixture.whenStable();
 
     const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
@@ -124,9 +127,10 @@ describe('Login', () => {
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain(
-      'Informe o código do colaborador com exatamente 4 dígitos.'
+      'O login por código do colaborador está indisponível no momento.'
     );
-    expect(mockAuthService.loginComCodigo).not.toHaveBeenCalled();
+    expect(mockAuthService.loginComCodigo).toHaveBeenCalledWith('0042');
+    expect(mockRouter.navigate).not.toHaveBeenCalled();
   });
 
   it('should successfully authenticate with email and password and navigate', async () => {
@@ -172,44 +176,4 @@ describe('Login', () => {
     );
   });
 
-  it('should successfully authenticate with collaborator code and navigate', async () => {
-    mockAuthService.loginComCodigo.mockResolvedValue({
-      token_type: 'Bearer',
-      expires_in: 600,
-    });
-
-    const fixture = TestBed.createComponent(Login);
-    const component = fixture.componentInstance;
-    component['loginMode'].set('code');
-    component['codigoColaborador'].set('0042');
-    await fixture.whenStable();
-
-    const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    await fixture.whenStable();
-
-    expect(mockAuthService.loginComCodigo).toHaveBeenCalledWith('0042');
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['/dashboard']);
-  });
-
-  it('should show error message when collaborator code authentication fails', async () => {
-    mockAuthService.loginComCodigo.mockRejectedValue(
-      new Error('Código de colaborador inválido ou inexistente.')
-    );
-
-    const fixture = TestBed.createComponent(Login);
-    const component = fixture.componentInstance;
-    component['loginMode'].set('code');
-    component['codigoColaborador'].set('abc');
-    await fixture.whenStable();
-
-    const form = fixture.nativeElement.querySelector('form') as HTMLFormElement;
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    await fixture.whenStable();
-
-    expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain(
-      'Informe o código do colaborador com exatamente 4 dígitos.'
-    );
-    expect(mockAuthService.loginComCodigo).not.toHaveBeenCalled();
-  });
 });

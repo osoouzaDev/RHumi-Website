@@ -330,24 +330,11 @@ describe('AuthService', () => {
     expect(new Headers(request.headers).get('Authorization')).toBeNull();
   });
 
-  it('should send a four-digit collaborator code without dropping leading zeroes', async () => {
-    const token = {
-      token_type: 'Bearer',
-      expires_in: 600,
-    };
-    fetchMock
-      .mockResolvedValueOnce(jsonResponse({ status: 'success', data: token }))
-      .mockResolvedValueOnce(
-        jsonResponse({
-          status: 'success',
-          data: { id: 'user-id', userLogin: 'ana@example.com', classificacao: 'EMPLOYEE' },
-        })
-      );
-
-    await authService.loginComCodigo('0042');
-
-    const loginRequest = fetchMock.mock.calls[0][1] as RequestInit;
-    expect(loginRequest.body).toBe(JSON.stringify({ codigo_colaborador: '0042' }));
+  it('should reject collaborator code login as unavailable without calling the API', async () => {
+    await expect(authService.loginComCodigo('0042')).rejects.toThrow(
+      'O login por código do colaborador está indisponível no momento.'
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('should share one cookie refresh across concurrent requests that receive 401', async () => {
@@ -397,9 +384,9 @@ describe('AuthService', () => {
     expect(authService.isAuthenticated()).toBe(false);
   });
 
-  it('should reject collaborator codes that are not four digits', async () => {
+  it('should reject any collaborator code as unavailable without calling the API', async () => {
     await expect(authService.loginComCodigo('42')).rejects.toThrow(
-      'Informe o código do colaborador com exatamente 4 dígitos.'
+      'O login por código do colaborador está indisponível no momento.'
     );
     expect(fetchMock).not.toHaveBeenCalled();
   });
