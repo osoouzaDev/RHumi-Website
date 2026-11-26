@@ -21,7 +21,7 @@ Interface web construída com Angular para centralizar os processos de RH: colab
 
 O **RHumi** é um sistema web voltado à experiência de RH e às equipes da organização. Ele oferece uma área administrativa para a gestão interna e uma experiência pública e personalizada para candidatos e colaboradores.
 
-A aplicação conversa com uma API REST configurada em `http://localhost:8000` e utiliza sessões autenticadas por cookies, com renovação automática da sessão e armazenamento do perfil do usuário no navegador.
+A aplicação conversa com a API REST local (`http://localhost:8000`) durante o desenvolvimento e com `https://rhumi-api.onrender.com` no build de produção. As sessões são autenticadas por cookies, com renovação automática e armazenamento do perfil do usuário no navegador.
 
 ## Principais recursos
 
@@ -114,7 +114,7 @@ src/
 npm install
 ```
 
-### 2. Verificar o endereço da API
+### 2. Endereço da API
 
 Os ambientes estão configurados em:
 
@@ -122,13 +122,20 @@ Os ambientes estão configurados em:
 - `src/environments/environment.development.ts`
 
 ```typescript
+// Desenvolvimento: src/environments/environment.development.ts
 export const environment = {
   production: false,
   apiUrl: 'http://localhost:8000',
 };
+
+// Produção: src/environments/environment.ts
+export const environment = {
+  production: true,
+  apiUrl: 'https://rhumi-api.onrender.com',
+};
 ```
 
-Para apontar o frontend para outra API, altere `apiUrl` nos dois arquivos de ambiente.
+O build de desenvolvimento usa a API local; o build padrão de produção usa a API hospedada no Render.
 
 ### 3. Iniciar a aplicação
 
