@@ -330,11 +330,28 @@ describe('AuthService', () => {
     expect(new Headers(request.headers).get('Authorization')).toBeNull();
   });
 
-  it('should reject collaborator code login as unavailable without calling the API', async () => {
-    await expect(authService.loginComCodigo('0042')).rejects.toThrow(
-      'O login por código do colaborador está indisponível no momento.'
-    );
-    expect(fetchMock).not.toHaveBeenCalled();
+  it('should authenticate with a collaborator code through the dedicated API endpoint', async () => {
+    const user = {
+      id: 'user-id',
+      userLogin: 'ana@example.com',
+      classificacao: 'EMPLOYEE',
+    };
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse({
+        status: 'success',
+        data: { token_type: 'Bearer', expires_in: 600 },
+      }))
+      .mockResolvedValueOnce(jsonResponse({ status: 'success', data: user }));
+
+    await authService.loginComCodigo('0042');
+
+    expect(fetchMock.mock.calls[0][0]).toBe('http://localhost:8000/api/auth/login/codigo');
+    expect(JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string)).toEqual({
+      codigo_colaborador: '0042',
+    });
+    expect(fetchMock.mock.calls[1][0]).toBe('http://localhost:8000/api/auth/me');
+    expect(authService.currentUser()).toEqual(user);
+    expect(authService.isAuthenticated()).toBe(true);
   });
 
   it('should share one cookie refresh across concurrent requests that receive 401', async () => {
@@ -384,9 +401,9 @@ describe('AuthService', () => {
     expect(authService.isAuthenticated()).toBe(false);
   });
 
-  it('should reject any collaborator code as unavailable without calling the API', async () => {
+  it('should reject malformed collaborator codes without calling the API', async () => {
     await expect(authService.loginComCodigo('42')).rejects.toThrow(
-      'O login por código do colaborador está indisponível no momento.'
+      'Informe um código de colaborador válido com 4 dígitos.'
     );
     expect(fetchMock).not.toHaveBeenCalled();
   });

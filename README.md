@@ -102,9 +102,10 @@ src/
 
 - Node.js compatível com Angular 22
 - npm
-- API RHumi ativa em `http://localhost:8000`
+- Repositórios `RHumi-Website` e `RHumi-API` lado a lado na mesma pasta
+- Dependências da API instaladas e arquivo `.env` configurado no repositório da API
 
-> Este repositório contém o frontend. Os dados e operações exigem o backend e banco de dados correspondentes.
+> O comando integrado inicia a API e o frontend; os dados e operações também exigem o banco de dados configurado para a API.
 
 ## Executando localmente
 
@@ -139,6 +140,14 @@ O build de desenvolvimento usa a API local; o build padrão de produção usa a 
 
 ### 3. Iniciar a aplicação
 
+Para iniciar a API e o Website juntos, na pasta do Website execute:
+
+```bash
+npm run all
+```
+
+O comando executa `npm run dev` na pasta `RHumi-API` e `npm start` no Website. Para iniciar somente o frontend:
+
 ```bash
 npm start
 ```
@@ -151,6 +160,7 @@ O servidor de desenvolvimento atualiza a aplicação automaticamente após alter
 
 | Comando | Descrição |
 |---|---|
+| `npm run all` | Inicia a API e o Website em paralelo |
 | `npm start` | Inicia o servidor de desenvolvimento |
 | `npm run build` | Gera o build de produção em `dist/` |
 | `npm run watch` | Gera o build de desenvolvimento continuamente |
@@ -171,7 +181,7 @@ Os testes cobrem autenticação, guardas de rota, fluxos de colaboradores, empre
 
 | Rota | Finalidade | Acesso |
 |---|---|---|
-| `/` | Login por e-mail/senha; código de colaborador temporariamente indisponível | Público |
+| `/` | Login por e-mail/senha ou código de colaborador | Público |
 | `/vagas` | Vagas públicas e cadastro de candidatos | Público |
 | `/candidato/minhas-candidaturas` | Candidaturas do candidato | Candidato |
 | `/dashboard` | Indicadores e desempenho | Administrativo |

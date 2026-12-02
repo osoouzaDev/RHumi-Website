@@ -327,11 +327,13 @@ export class AuthService {
     });
   }
 
-  /**
-   * Login por código do colaborador temporariamente indisponível
-   */
-  async loginComCodigo(_codigoColaborador: string): Promise<AuthSuccessData> {
-    throw new Error('O login por código do colaborador está indisponível no momento.');
+  async loginComCodigo(codigoColaborador: string): Promise<AuthSuccessData> {
+    const codigo = codigoColaborador?.trim();
+    if (!codigo || !/^\d{4}$/.test(codigo)) {
+      throw new Error('Informe um código de colaborador válido com 4 dígitos.');
+    }
+
+    return this.autenticar({ codigo_colaborador: codigo }, '/api/auth/login/codigo');
   }
 
   async listarUsuariosAtivos(): Promise<ApiUser[]> {
@@ -727,8 +729,11 @@ export class AuthService {
     }
   }
 
-  private async autenticar(credentials: Record<string, string>): Promise<AuthSuccessData> {
-    const result = await this.request<AuthSuccessData>('/api/auth/login', {
+  private async autenticar(
+    credentials: Record<string, string>,
+    endpoint = '/api/auth/login',
+  ): Promise<AuthSuccessData> {
+    const result = await this.request<AuthSuccessData>(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

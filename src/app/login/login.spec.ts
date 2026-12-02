@@ -112,10 +112,11 @@ describe('Login', () => {
     expect(mockAuthService.loginComEmail).not.toHaveBeenCalled();
   });
 
-  it('should show that collaborator code login is unavailable', async () => {
-    mockAuthService.loginComCodigo.mockRejectedValue(
-      new Error('O login por código do colaborador está indisponível no momento.')
-    );
+  it('should authenticate with a collaborator code and navigate', async () => {
+    mockAuthService.loginComCodigo.mockResolvedValue({
+      token_type: 'Bearer',
+      expires_in: 600,
+    });
     const fixture = TestBed.createComponent(Login);
     const component = fixture.componentInstance;
     component['loginMode'].set('code');
@@ -127,10 +128,10 @@ describe('Login', () => {
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain(
-      'O login por código do colaborador está indisponível no momento.'
+      'Autenticação realizada com sucesso!'
     );
     expect(mockAuthService.loginComCodigo).toHaveBeenCalledWith('0042');
-    expect(mockRouter.navigate).not.toHaveBeenCalled();
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/dashboard']);
   });
 
   it('should successfully authenticate with email and password and navigate', async () => {
